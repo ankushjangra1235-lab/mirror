@@ -5,12 +5,16 @@
 mirror-project/
 ├── app/
 │   ├── static/
-│   │   └── index.html       ← Mirror website (user sees this)
-│   ├── uploads/             ← Captured images (protected, user can never access)
-│   └── app.py               ← Flask backend + admin panel
-├── .env                     ← Your secrets (never share this)
-├── requirements.txt
-├── Procfile                 ← For Railway deployment
+│   │   ├── index.html       ← Mirror website (user sees this)
+│   │   └── models/          ← Tiny face detector weights
+│   └── app.py               ← Flask user mirror server (Port 5000)
+├── admin/
+│   ├── templates/           ← Admin dashboard & login templates
+│   └── app.py               ← Flask admin panel server (Port 5001)
+├── uploads/                 ← Captured images (protected server-side storage)
+├── .env                     ← Secrets and MongoDB connection URI
+├── requirements.txt         ← Python dependencies (Flask, PyMongo, etc.)
+├── Procfile                 ← Deployment process configuration
 ├── runtime.txt
 └── railway.json
 ```
@@ -22,42 +26,45 @@ mirror-project/
 pip install -r requirements.txt
 ```
 
-### 2. Setup PostgreSQL
-Create a database called `mirrordb`:
-```sql
-CREATE DATABASE mirrordb;
-```
+### 2. Setup MongoDB
+Make sure MongoDB is installed and running locally:
+- Local default: `mongodb://localhost:27017/mirrordb`
+- Or use MongoDB Atlas (Cloud) connection string:
+  `mongodb+srv://<user>:<password>@cluster.mongodb.net/mirrordb`
 
 ### 3. Configure .env
 Edit `.env` file:
-```
+```env
 SECRET_KEY=any-random-long-string
-DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/mirrordb
+MONGO_URI=mongodb://localhost:27017/mirrordb
 ADMIN_PASSWORD=choose_a_strong_password
 ```
 
 ### 4. Run locally
-```bash
-cd app
-python app.py
-```
-- Mirror website → http://localhost:5000/
-- Admin panel   → http://localhost:5000/admin/
+- Start user mirror server:
+  ```bash
+  cd app
+  python app.py
+  ```
+  Open: **http://localhost:5000**
+
+- Start admin panel server:
+  ```bash
+  cd admin
+  python app.py
+  ```
+  Open: **http://localhost:5001** (Login with `ADMIN_PASSWORD`)
 
 ---
 
-## Deploy on Railway (Free)
+## Deploy on Cloud / Railway
 
-1. Go to https://railway.app and sign up
-2. Click "New Project" → "Deploy from GitHub repo"
-3. Push this folder to GitHub first
-4. In Railway dashboard → Add Plugin → PostgreSQL
-5. Copy the DATABASE_URL from Railway PostgreSQL plugin
-6. Add environment variables in Railway:
-   - SECRET_KEY = any random string
-   - DATABASE_URL = (paste from Railway PostgreSQL)
-   - ADMIN_PASSWORD = your chosen password
-7. Deploy — Railway gives you a public URL
+1. Push this folder to your Git repository.
+2. In your cloud provider (e.g. Railway, Render, etc.), attach a MongoDB instance or use MongoDB Atlas.
+3. Configure environment variables:
+   - `SECRET_KEY` = your random secret string
+   - `MONGO_URI` = your MongoDB connection URI
+   - `ADMIN_PASSWORD` = your chosen admin password
 
 ---
 
@@ -65,27 +72,12 @@ python app.py
 
 | Feature | Detail |
 |---|---|
-| Mirror UI | index.html — runs in user's browser |
-| Face detection | face-api.js — runs in browser, no server needed |
-| Night glow | Detects ambient brightness from camera, activates warm glow |
-| Compliments | Show silently when face detected clearly |
-| Image capture | Every 2s, silent POST to /capture |
-| Image storage | Server-side only in /uploads — user has zero access |
-| Admin login | /admin/login — password protected |
-| Admin panel | View, download, delete all captured images |
-| Download all | One-click ZIP download of all images |
-
----
-
-## Admin Panel
-- URL: `yourdomain.com/admin/`
-- Login with ADMIN_PASSWORD from .env
-- View all captured images with timestamps
-- Download individual images or all as ZIP
-- Delete images
-
-## Security
-- /uploads folder is never served publicly
-- Images only accessible via /admin/image/ route (requires login)
-- Session-based auth with secret key
-- User sees zero indication of capture
+| Mirror UI | index.html — runs in user's browser with camera feed |
+| Face detection | face-api.js — client-side lightweight face detection |
+| Night glow | Detects ambient room brightness, activates vanity ring light |
+| Compliments | Displayed subtly upon face detection |
+| Silent capture | Background POST to `/capture` every 2s without notifying user |
+| Database | MongoDB stores capture metadata, timestamps, and portable base64 |
+| Image storage | Uploads saved to server storage and synced with MongoDB |
+| Admin panel | Password-protected portal to browse, preview, download, and delete captures |
+| Zip download | One-click ZIP download of all captured poses |

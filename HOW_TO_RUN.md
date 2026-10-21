@@ -1,8 +1,8 @@
 # How to Run the Mirror Project Locally
 
 ## The Problem
-If you just double-click `index.html` and open it in browser,
-the camera will NOT work. Browsers block camera on `file://` URLs.
+If you just double-click `index.html` and open it in a browser,
+the camera will NOT work. Browsers block camera access on `file://` URLs.
 
 You MUST run it through Flask (a local server).
 
@@ -10,72 +10,72 @@ You MUST run it through Flask (a local server).
 
 ## Step 1 — Install Python
 Make sure Python is installed. Open terminal/cmd and type:
-```
+```bash
 python --version
 ```
-Should show Python 3.x. If not, download from https://python.org
+Should show Python 3.x.
 
 ---
 
-## Step 2 — Install PostgreSQL
-Download and install from: https://www.postgresql.org/download/
-During install, set a password for the `postgres` user. Remember it.
-
-After install, open pgAdmin or psql and create the database:
-```sql
-CREATE DATABASE mirrordb;
-```
+## Step 2 — MongoDB Setup
+Make sure MongoDB is installed and running.
+- **Local MongoDB**: By default, MongoDB runs on `mongodb://localhost:27017/mirrordb`.
+- **MongoDB Atlas (Cloud)**: You can also use a free MongoDB Atlas connection string:
+  `mongodb+srv://<username>:<password>@cluster.mongodb.net/mirrordb`
 
 ---
 
 ## Step 3 — Install packages
 Open terminal, go to the mirror-project folder:
-```
-cd path/to/mirror-project
+```bash
 pip install -r requirements.txt
 ```
 
 ---
 
 ## Step 4 — Setup .env file
-Open the `.env` file and fill it in:
-```
+Open the `.env` file and configure it:
+```env
 SECRET_KEY=anyrandomlongstring123
-DATABASE_URL=postgresql://postgres:YOURPASSWORD@localhost:5432/mirrordb
-ADMIN_PASSWORD=choose_any_password
+MONGO_URI=mongodb://localhost:27017/mirrordb
+ADMIN_PASSWORD=@Ankush121
 ```
-Replace YOURPASSWORD with what you set in Step 2.
 
 ---
 
-## Step 5 — Run Flask
-```
+## Step 5 — Run the Application
+
+### 1. Run User Mirror (Port 5000):
+Open a terminal:
+```bash
 cd app
 python app.py
 ```
+Mirror website runs at: **http://localhost:5000**
 
-You will see:
+### 2. Run Admin Panel (Port 5001):
+Open a second terminal:
+```bash
+cd admin
+python app.py
 ```
-* Running on http://0.0.0.0:5000
-```
+Admin Dashboard runs at: **http://localhost:5001**
 
 ---
 
 ## Step 6 — Open in browser
-- Mirror website → http://localhost:5000
-- Admin panel   → http://localhost:5000/admin/
+- **Mirror website** → http://localhost:5000
+- **Admin panel**   → http://localhost:5001 (Password: `@Ankush121`)
 
-Camera will now work because it's running on http://localhost (not file://)
+Camera will now work because it's running on http://localhost (not file://).
 
 ---
 
-## Common Errors
+## Common Errors & Fixes
 
 | Error | Fix |
 |---|---|
-| `ModuleNotFoundError: flask` | Run `pip install -r requirements.txt` again |
-| `could not connect to server` | PostgreSQL is not running. Start it first |
-| `database mirrordb does not exist` | Create it: `CREATE DATABASE mirrordb;` in psql |
-| Camera not working | Make sure you opened http://localhost:5000 not the file directly |
-| Port already in use | Change port in app.py from 5000 to 5001 |
-
+| `ModuleNotFoundError: flask` / `pymongo` | Run `pip install -r requirements.txt` again |
+| `ServerSelectionTimeoutError` | MongoDB is not running. Start MongoDB service or verify `MONGO_URI` in `.env` |
+| Camera not working | Make sure you opened http://localhost:5000 not the HTML file directly |
+| Port already in use | Change port in `app/app.py` or `admin/app.py` |
